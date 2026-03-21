@@ -1,2 +1,11 @@
 # Auto detect text files and perform LF normalization
-* text=auto
+* text=auto eol=l f
+*.cs diff=csharp text
+*.cginc text
+*.shader text
+*.mat text
+*.anim text
+*.unity text
+*.prefab text
+*.asset text
+*.meta text
