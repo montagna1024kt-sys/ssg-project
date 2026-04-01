@@ -1444,10 +1444,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1869556938}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 0.09555557}
+  m_AnchorMax: {x: 0.90875, y: 1}
+  m_AnchoredPosition: {x: 36.5, y: -21.5}
+  m_SizeDelta: {x: 73, y: 43}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2060066814
 MonoBehaviour:

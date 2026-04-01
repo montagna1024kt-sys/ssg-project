@@ -26,7 +26,11 @@ public class MorseInputHandler : MonoBehaviour
     {
         pressStartTime = Time.time;
         isPressing = true;
-        // SEを鳴らす処理（後述）
+        // SEを鳴らす処理
+        // 音を鳴らす
+        if (AudioManager.Instance != null) {
+            AudioManager.Instance.PlayTone();
+        }
     }
 
     public void EndPress()
@@ -36,6 +40,11 @@ public class MorseInputHandler : MonoBehaviour
         float duration = Time.time - pressStartTime;
         isPressing = false;
 
+        // 音を止める
+        if (AudioManager.Instance != null) {
+            AudioManager.Instance.StopTone();
+        }
+        
         // 仕様書に基づいた判定：Tの2倍以上なら長符
         if (duration >= unitTime * 2.0f) {
             Debug.Log("長符 (ー)");
