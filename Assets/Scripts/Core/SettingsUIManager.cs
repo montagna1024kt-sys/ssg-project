@@ -9,46 +9,53 @@ public class SettingsUIManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private MorseInputHandler inputHandler;
-    [SerializeField] private MorsePlayLogic playLogic;
 
     [Header("UI Elements")]
     [SerializeField] private Slider speedSlider;
-    [SerializeField] private TextMeshProUGUI speedText;
+    [SerializeField] private TextMeshProUGUI speedValueText;
     [SerializeField] private Slider bufferSlider;
-    [SerializeField] private TextMeshProUGUI bufferText;
+    [SerializeField] private TextMeshProUGUI bufferValueText;
 
     void Start()
     {
-        // スライダーの初期値をスクリプトの初期値に合わせる
+        // 1. スライダーの初期値を現在のロジックの値に合わせる
         if (inputHandler != null)
         {
             speedSlider.value = inputHandler.unitTime;
             bufferSlider.value = inputHandler.buffer;
         }
 
-        // 値が変わった時のイベントを登録
+        // 2. 値が変更されたときのリスナーを登録
         speedSlider.onValueChanged.AddListener(OnSpeedChanged);
         bufferSlider.onValueChanged.AddListener(OnBufferChanged);
         
         UpdateLabels();
     }
 
+    /// <summary>
+    /// 速度(T)が変更されたときの処理
+    /// </summary>
     private void OnSpeedChanged(float value)
     {
-        inputHandler.unitTime = value;
-        // playLogic.unitTime = value; // 受信モードの速度も合わせる場合
+        if (inputHandler != null) inputHandler.unitTime = value;
         UpdateLabels();
     }
 
+    /// <summary>
+    /// 誤差(B)が変更されたときの処理
+    /// </summary>
     private void OnBufferChanged(float value)
     {
-        inputHandler.buffer = value;
+        if (inputHandler != null) inputHandler.buffer = value;
         UpdateLabels();
     }
 
+    /// <summary>
+    /// UI上のテキスト表示を現在のスライダー値に更新
+    /// </summary>
     private void UpdateLabels()
     {
-        speedText.text = $"速度(T): {speedSlider.value:F2}s";
-        bufferText.text = $"許容誤差(B): {bufferSlider.value:F2}s";
+        if (speedValueText != null) speedValueText.text = speedSlider.value.ToString("F2") + "s";
+        if (bufferValueText != null) bufferValueText.text = bufferSlider.value.ToString("F2") + "s";
     }
 }

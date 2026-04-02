@@ -2,7 +2,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 音響と光学信号（画面の点滅）を一括管理するクラス
+/// SEの種類を定義
+/// </summary>
+public enum SESoundType { Correct, Incorrect, Click }
+
+/// <summary>
+/// 音響と光学信号を一括管理するクラス
 /// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class AudioManager : MonoBehaviour
@@ -10,60 +15,63 @@ public class AudioManager : MonoBehaviour
     public static AudioManager Instance;
 
     [Header("Audio Components")]
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip toneClip; // 発振音
+    [SerializeField] private AudioSource signalSource; // モールス音用
+    [SerializeField] private AudioSource seSource;     // システムSE用
+    [SerializeField] private AudioClip toneClip; 
 
-    [Header("Visual Components (Optical Morse)")]
-    [SerializeField] private Image signalLight; // 光るUIパネル（Image）
-    [SerializeField] private Color onColor = Color.yellow; // 点灯時の色
-    [SerializeField] private Color offColor = Color.black;  // 消灯時の色
+    [Header("SE Clips")]
+    [SerializeField] private AudioClip correctSE;
+    [SerializeField] private AudioClip incorrectSE;
+
+    [Header("Visual Components")]
+    [SerializeField] private Image signalLight; 
+    [SerializeField] private Color onColor = Color.yellow; 
+    [SerializeField] private Color offColor = Color.black;  
 
     void Awake()
     {
-        // シングルトンパターンの設定
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
 
-        // AudioSourceの初期設定
-        if (audioSource == null) audioSource = GetComponent<AudioSource>();
-        audioSource.playOnAwake = false;
+        if (signalSource == null) signalSource = GetComponent<AudioSource>();
+        signalSource.playOnAwake = false;
+        
+        // SE用のAudioSourceが設定されていなければ追加
+        if (seSource == null) seSource = gameObject.AddComponent<AudioSource>();
     }
 
     /// <summary>
-    /// 音と光の信号出力を開始
+    /// システム音（正解・不正解など）を単発再生する
     /// </summary>
+    public void PlaySE(SESoundType type)
+    {
+        AudioClip clip = null;
+        switch (type)
+        {
+            case SESoundType.Correct: clip = correctSE; break;
+            case SESoundType.Incorrect: clip = incorrectSE; break;
+        }
+
+        if (clip != null && seSource != null)
+        {
+            seSource.PlayOneShot(clip);
+        }
+    }
+
     public void StartSignal()
     {
-        // 音の再生（ループさせて鳴らし続ける）
-        if (audioSource != null && toneClip != null)
+        if (signalSource != null && toneClip != null)
         {
-            audioSource.clip = toneClip;
-            audioSource.loop = true;
-            audioSource.Play();
+            signalSource.clip = toneClip;
+            signalSource.loop = true;
+            signalSource.Play();
         }
-
-        // 光（UI）の点灯
-        if (signalLight != null)
-        {
-            signalLight.color = onColor;
-        }
+        if (signalLight != null) signalLight.color = onColor;
     }
 
-    /// <summary>
-    /// 音と光の信号出力を停止
-    /// </summary>
     public void StopSignal()
     {
-        // 音の停止
-        if (audioSource != null)
-        {
-            audioSource.Stop();
-        }
-
-        // 光（UI）の消灯
-        if (signalLight != null)
-        {
-            signalLight.color = offColor;
-        }
+        if (signalSource != null) signalSource.Stop();
+        if (signalLight != null) signalLight.color = offColor;
     }
 }
