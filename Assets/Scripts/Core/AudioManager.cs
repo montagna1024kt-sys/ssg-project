@@ -1,71 +1,69 @@
 using UnityEngine;
+using UnityEngine.UI;
 
+/// <summary>
+/// 音響と光学信号（画面の点滅）を一括管理するクラス
+/// </summary>
+[RequireComponent(typeof(AudioSource))]
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance;
 
-    [Header("Morse Sounds")]
-    [SerializeField] private AudioClip shortTone;    // short.wav (0.7s)
-    [SerializeField] private AudioClip longTone;     // long.wav (1.4s)
-    [SerializeField] private AudioClip shortSilence;  // non_s_short.wav
-    [SerializeField] private AudioClip longSilence;   // non_s_long.wav
+    [Header("Audio Components")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip toneClip; // 発振音
 
-    private AudioSource audioSource;
+    [Header("Visual Components (Optical Morse)")]
+    [SerializeField] private Image signalLight; // 光るUIパネル（Image）
+    [SerializeField] private Color onColor = Color.yellow; // 点灯時の色
+    [SerializeField] private Color offColor = Color.black;  // 消灯時の色
 
     void Awake()
     {
-        // シングルトン化（どこからでも AudioManager.Instance で呼べるようにする）
-        if (Instance == null) { Instance = this; }
-        
-        audioSource = GetComponent<AudioSource>();
+        // シングルトンパターンの設定
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
 
-        // WebGL対策：起動時にオーディオデータをメモリにロードしておく
-        shortTone.LoadAudioData();
-        longTone.LoadAudioData();
+        // AudioSourceの初期設定
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
+        audioSource.playOnAwake = false;
     }
 
-    // 手動入力用：音を開始
-    public void PlayTone()
+    /// <summary>
+    /// 音と光の信号出力を開始
+    /// </summary>
+    public void StartSignal()
     {
-        if (!audioSource.isPlaying)
+        // 音の再生（ループさせて鳴らし続ける）
+        if (audioSource != null && toneClip != null)
         {
-            audioSource.clip = longTone; // 長符用の音をループさせて使うのが効率的
+            audioSource.clip = toneClip;
             audioSource.loop = true;
             audioSource.Play();
         }
+
+        // 光（UI）の点灯
+        if (signalLight != null)
+        {
+            signalLight.color = onColor;
+        }
     }
 
-    // 手動入力用：音を停止
-    public void StopTone()
-    {
-        audioSource.Stop();
-        audioSource.loop = false;
-    }
-
-    // 自動再生用（受信練習などで使用）
-    public void PlayShort() { audioSource.PlayOneShot(shortTone); }
-    public void PlayLong() { audioSource.PlayOneShot(longTone); }
-
-
-    //光関係の同期用実装
-    [Header("Visual Signal")]
-    [SerializeField] private UnityEngine.UI.Image signalLight; // 画面上で光るUI
-    [SerializeField] private Color onColor = Color.yellow;
-    [SerializeField] private Color offColor = Color.black;
-
-    // 音と光を同時に開始
-    public void StartSignal()
-    {
-        // 音
-        PlayTone(); 
-        // 光
-        if (signalLight != null) signalLight.color = onColor;
-    }
-
-    // 音と光を同時に停止
+    /// <summary>
+    /// 音と光の信号出力を停止
+    /// </summary>
     public void StopSignal()
     {
-        StopTone();
-        if (signalLight != null) signalLight.color = offColor;
+        // 音の停止
+        if (audioSource != null)
+        {
+            audioSource.Stop();
+        }
+
+        // 光（UI）の消灯
+        if (signalLight != null)
+        {
+            signalLight.color = offColor;
+        }
     }
 }

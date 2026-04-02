@@ -1,6 +1,8 @@
 using UnityEngine;
-using System.Collections.Generic;
 
+/// <summary>
+/// 各UIパネルの表示・非表示を集中管理するクラス
+/// </summary>
 public class UIManager : MonoBehaviour
 {
     [Header("UI Panels")]
@@ -8,6 +10,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject modeSelectPanel;
     [SerializeField] private GameObject morsePlayPanel;
     [SerializeField] private GameObject resultPanel;
+    [SerializeField] private GameObject settingsPanel; // 追加：設定画面用のパネル
 
     [Header("Mobile Support")]
     [SerializeField] private GameObject mobileInputButton;
@@ -16,47 +19,61 @@ public class UIManager : MonoBehaviour
 
     void Start()
     {
-        // 初期状態はTOP画面
+        // 起動時は一度すべてリセット
         InitializeUI();
-        ShowPanel(GameState.Top);
-
-        // スマホ判定：モバイルプラットフォームなら専用ボタンを有効化
-        CheckDevice();
     }
 
+    /// <summary>
+    /// すべてのパネルを非表示にする（初期化用）
+    /// </summary>
     private void InitializeUI()
     {
-        topPanel.SetActive(false);
-        modeSelectPanel.SetActive(false);
-        morsePlayPanel.SetActive(false);
-        resultPanel.SetActive(false);
+        if (topPanel != null) topPanel.SetActive(false);
+        if (modeSelectPanel != null) modeSelectPanel.SetActive(false);
+        if (morsePlayPanel != null) morsePlayPanel.SetActive(false);
+        if (resultPanel != null) resultPanel.SetActive(false);
+        if (settingsPanel != null) settingsPanel.SetActive(false);
     }
 
+    /// <summary>
+    /// 指定されたゲーム状態に応じて表示パネルを切り替える
+    /// </summary>
+    /// <param name="state">切り替え先のGameState</param>
     public void ShowPanel(GameState state)
     {
-        InitializeUI(); // 全て隠す
+        InitializeUI(); // まず全部消す
 
         switch (state)
         {
             case GameState.Top:
-                topPanel.SetActive(true);
+                if (topPanel != null) topPanel.SetActive(true);
                 break;
             case GameState.ModeSelect:
-                modeSelectPanel.SetActive(true);
+                if (modeSelectPanel != null) modeSelectPanel.SetActive(true);
                 break;
             case GameState.MorsePlay:
-                morsePlayPanel.SetActive(true);
+                if (morsePlayPanel != null) morsePlayPanel.SetActive(true);
+                CheckDevice(); // プレイ画面に入るときにスマホ判定
                 break;
             case GameState.Result:
-                resultPanel.SetActive(true);
+                if (resultPanel != null) resultPanel.SetActive(true);
+                break;
+            case GameState.Settings: // 追加：設定画面の表示
+                if (settingsPanel != null) settingsPanel.SetActive(true);
                 break;
         }
     }
 
+    /// <summary>
+    /// 実行デバイスを確認し、スマホであれば専用入力を有効化する
+    /// </summary>
     private void CheckDevice()
     {
-        // WebGLでもスマホブラウザならtrueを返す
-        bool isMobile = Application.isMobilePlatform;
-        mobileInputButton.SetActive(isMobile);
+        if (mobileInputButton != null)
+        {
+            // WebGL上でもモバイルブラウザなら true を返す
+            bool isMobile = Application.isMobilePlatform;
+            mobileInputButton.SetActive(isMobile);
+        }
     }
 }

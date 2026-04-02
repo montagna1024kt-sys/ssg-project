@@ -1,9 +1,8 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-// GameMain.cs の基本骨格案
-// 1. enumはクラスの外に出しておくと、他のスクリプトからも使いやすくなります
+/// <summary>
+/// ゲーム全体の進行状態（State）を管理するメインクラス
+/// </summary>
 public enum GameState {
     Top,
     ModeSelect,
@@ -14,32 +13,29 @@ public enum GameState {
 }
 
 public class GameMain : MonoBehaviour {
-    // 2. プロパティの末尾にセミコロンは不要ですが、中身の get; set; には必要です
+    // 現在のステートを外部から参照可能にする
     public GameState CurrentState { get; private set; }
 
-    // UIManagerへの参照（あとでInspectorからアタッチします）
     [SerializeField] private UIManager uiManager;
 
     void Start() {
-        // 起動時はTOP画面から
+        // ゲーム起動時はTOP画面から開始
         ChangeState(GameState.Top);
     }
 
+    /// <summary>
+    /// ゲームの状態を変更し、UIの表示を同期させる
+    /// </summary>
     public void ChangeState(GameState newState) {
-        ResetState(); 
         CurrentState = newState;
 
-        // UIを切り替える（UIManager側のメソッドを呼び出す）
+        // UIManagerにパネルの切り替えを命令
         if (uiManager != null) {
             uiManager.ShowPanel(newState);
         }
     }
 
-    private void ResetState() {
-        // ゲーム変数の初期化などをここに書く
-    }
-
-    // --- ボタンから呼び出すためのメソッド群 ---
+    // --- Button Click Events (Inspectorから紐付け用) ---
 
     public void OnStartButtonClicked() {
         ChangeState(GameState.ModeSelect);
@@ -47,6 +43,10 @@ public class GameMain : MonoBehaviour {
 
     public void OnMorseModeSelected() {
         ChangeState(GameState.MorsePlay);
+    }
+
+    public void OnSettingsButtonClicked() {
+        ChangeState(GameState.Settings);
     }
 
     public void OnBackToTopClicked() {
