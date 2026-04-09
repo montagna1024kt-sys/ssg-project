@@ -10,23 +10,21 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject modeSelectPanel;
     [SerializeField] private GameObject morsePlayPanel;
     [SerializeField] private GameObject resultPanel;
-    [SerializeField] private GameObject settingsPanel; // 追加：設定画面用のパネル
+    [SerializeField] private GameObject settingsPanel;
 
     [Header("Mobile Support")]
     [SerializeField] private GameObject mobileInputButton;
 
-    private GameObject currentPanel;
-
-    void Start()
+    // AwakeはStartよりも先に呼ばれるため、初期化の競合を防ぐためにここで実行
+    void Awake()
     {
-        // 起動時は一度すべてリセット
         InitializeUI();
     }
 
     /// <summary>
     /// すべてのパネルを非表示にする（初期化用）
     /// </summary>
-    private void InitializeUI()
+    public void InitializeUI()
     {
         if (topPanel != null) topPanel.SetActive(false);
         if (modeSelectPanel != null) modeSelectPanel.SetActive(false);
@@ -38,10 +36,9 @@ public class UIManager : MonoBehaviour
     /// <summary>
     /// 指定されたゲーム状態に応じて表示パネルを切り替える
     /// </summary>
-    /// <param name="state">切り替え先のGameState</param>
     public void ShowPanel(GameState state)
     {
-        InitializeUI(); // まず全部消す
+        InitializeUI(); 
 
         switch (state)
         {
@@ -53,25 +50,21 @@ public class UIManager : MonoBehaviour
                 break;
             case GameState.MorsePlay:
                 if (morsePlayPanel != null) morsePlayPanel.SetActive(true);
-                CheckDevice(); // プレイ画面に入るときにスマホ判定
+                CheckDevice();
                 break;
             case GameState.Result:
                 if (resultPanel != null) resultPanel.SetActive(true);
                 break;
-            case GameState.Settings: // 追加：設定画面の表示
+            case GameState.Settings:
                 if (settingsPanel != null) settingsPanel.SetActive(true);
                 break;
         }
     }
 
-    /// <summary>
-    /// 実行デバイスを確認し、スマホであれば専用入力を有効化する
-    /// </summary>
     private void CheckDevice()
     {
         if (mobileInputButton != null)
         {
-            // WebGL上でもモバイルブラウザなら true を返す
             bool isMobile = Application.isMobilePlatform;
             mobileInputButton.SetActive(isMobile);
         }

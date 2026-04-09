@@ -19,16 +19,21 @@ public class MorseInputHandler : MonoBehaviour
     private float releaseStartTime;  
     private bool isPressing = false; 
     private bool hasPendingSignal = false; 
+    
+    // 正解演出中などに入力を受け付けないためのフラグ
+    public bool IsInputLocked { get; set; } = false;
 
     private StringBuilder currentSignalBuffer = new StringBuilder(); 
-    public string FullInputString { get; private set; } 
+    public string FullInputString { get; private set; } = ""; 
 
     void Update()
     {
+        // 入力ロック中は処理しない
+        if (IsInputLocked) return;
+
         if (Input.GetKeyDown(KeyCode.Space)) StartPress();
         if (Input.GetKeyUp(KeyCode.Space)) EndPress();
 
-        // 3T以上経過で確定
         if (!isPressing && hasPendingSignal)
         {
             float idleTime = Time.time - releaseStartTime;
@@ -41,6 +46,7 @@ public class MorseInputHandler : MonoBehaviour
 
     public void StartPress()
     {
+        if (IsInputLocked) return;
         pressStartTime = Time.time;
         isPressing = true;
         hasPendingSignal = true;
@@ -66,12 +72,7 @@ public class MorseInputHandler : MonoBehaviour
 
     private void ConfirmCharacter()
     {
-        // InstanceのNullチェックを追加して安全に呼び出し
-        if (MorseConverter.Instance == null)
-        {
-            Debug.LogError("MorseConverterが見つかりません。GameManagerにアタッチされているか確認してください。");
-            return;
-        }
+        if (MorseConverter.Instance == null) return;
 
         string result = MorseConverter.Instance.GetChar(currentSignalBuffer.ToString());
         FullInputString += result;
@@ -88,12 +89,18 @@ public class MorseInputHandler : MonoBehaviour
         if (bufferText != null) bufferText.text = currentSignalBuffer.ToString();
     }
 
+    /// <summary>
+    /// 現在の入力を完全に消去する（リセットボタン・問題遷移用）
+    /// </summary>
     public void ResetInput()
     {
         FullInputString = "";
         currentSignalBuffer.Clear();
         hasPendingSignal = false;
+        isPressing = false; // 押しっぱなし状態も解除
+        
         if (fullTextDisplay != null) fullTextDisplay.text = "";
         if (bufferText != null) bufferText.text = "";
+        if (AudioManager.Instance != null) AudioManager.Instance.StopSignal();
     }
 }

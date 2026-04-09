@@ -19,8 +19,11 @@ public class GameMain : MonoBehaviour {
     [SerializeField] private UIManager uiManager;
 
     void Start() {
+        Debug.Log("Top mode meirei");
         // ゲーム起動時はTOP画面から開始
         ChangeState(GameState.Top);
+        Debug.Log("Fini Top mode meirei");
+        
     }
 
     /// <summary>
@@ -28,10 +31,13 @@ public class GameMain : MonoBehaviour {
     /// </summary>
     public void ChangeState(GameState newState) {
         CurrentState = newState;
+        Debug.Log(", new:"+newState);
 
         // UIManagerにパネルの切り替えを命令
         if (uiManager != null) {
+            Debug.Log("showpanel");
             uiManager.ShowPanel(newState);
+            
         }
     }
 
