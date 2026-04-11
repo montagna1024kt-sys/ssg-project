@@ -1,39 +1,52 @@
 using UnityEngine;
 using System.Text;
 using TMPro;
+using System; // Action（イベント）を使用するために必要
 
 /// <summary>
-/// モールス信号の入力を管理し、短符・長符・文字区切りを判定するクラス
+/// 【入力・符号判定クラス】
+/// スペースキーの押下時間を計測し、「・」「－」の生成と「文字確定」の通知を行う
 /// </summary>
 public class MorseInputHandler : MonoBehaviour
 {
+    // ==========================================
+    // ■ 設定・参照項目
+    // ==========================================
     [Header("Settings")]
     public float unitTime = 0.2f; 
     public float buffer = 0.05f;  
 
     [Header("UI References")]
-    [SerializeField] private TextMeshProUGUI bufferText;    
-    [SerializeField] private TextMeshProUGUI fullTextDisplay; 
+    [SerializeField] private TextMeshProUGUI bufferText;    // 打鍵中の符号表示
+    [SerializeField] private TextMeshProUGUI fullTextDisplay; // 確定済み文字列の表示
+
+    // ==========================================
+    // ■ 状態管理・外部通知（イベント）
+    // ==========================================
+    public event Action OnInputStarted;     // 打鍵が始まった瞬間の通知
+    public event Action OnCharacterConfirmed; // 文字が確定した瞬間の通知
 
     private float pressStartTime;    
     private float releaseStartTime;  
     private bool isPressing = false; 
-    private bool hasPendingSignal = false; 
+    private bool hasPendingSignal = false; // 未確定の符号があるか
     
-    // 正解演出中などに入力を受け付けないためのフラグ
-    public bool IsInputLocked { get; set; } = false;
+    public bool IsInputLocked { get; set; } = false; // 演出中の入力ロック
 
     private StringBuilder currentSignalBuffer = new StringBuilder(); 
     public string FullInputString { get; private set; } = ""; 
 
+    // ==========================================
+    // ■ メインループ：打鍵と自動確定の監視
+    // ==========================================
     void Update()
     {
-        // 入力ロック中は処理しない
         if (IsInputLocked) return;
 
         if (Input.GetKeyDown(KeyCode.Space)) StartPress();
         if (Input.GetKeyUp(KeyCode.Space)) EndPress();
 
+        // キーを離して3T（文字区切り時間）経過したら自動確定
         if (!isPressing && hasPendingSignal)
         {
             float idleTime = Time.time - releaseStartTime;
@@ -44,9 +57,14 @@ public class MorseInputHandler : MonoBehaviour
         }
     }
 
+    // ==========================================
+    // ■ 打鍵ロジック：音・光と時間の記録
+    // ==========================================
     public void StartPress()
     {
         if (IsInputLocked) return;
+        OnInputStarted?.Invoke(); // マネージャー側に「入力を始めた」と伝える
+
         pressStartTime = Time.time;
         isPressing = true;
         hasPendingSignal = true;
@@ -61,6 +79,7 @@ public class MorseInputHandler : MonoBehaviour
         isPressing = false;
         if (AudioManager.Instance != null) AudioManager.Instance.StopSignal();
 
+        // 長さによる記号判定
         float separator = unitTime * 2.0f; 
         if (duration >= separator - buffer) {
             currentSignalBuffer.Append("－");
@@ -70,10 +89,14 @@ public class MorseInputHandler : MonoBehaviour
         UpdateBufferUI();
     }
 
+    // ==========================================
+    // ■ 確定・リセット処理
+    // ==========================================
     private void ConfirmCharacter()
     {
         if (MorseConverter.Instance == null) return;
 
+        // 記号を文字に変換
         string result = MorseConverter.Instance.GetChar(currentSignalBuffer.ToString());
         FullInputString += result;
 
@@ -82,6 +105,9 @@ public class MorseInputHandler : MonoBehaviour
         currentSignalBuffer.Clear();
         UpdateBufferUI();
         hasPendingSignal = false;
+
+        // 文字が確定したことをマネージャーに通知（判定タイミングの同期）
+        OnCharacterConfirmed?.Invoke();
     }
 
     private void UpdateBufferUI()
@@ -89,16 +115,12 @@ public class MorseInputHandler : MonoBehaviour
         if (bufferText != null) bufferText.text = currentSignalBuffer.ToString();
     }
 
-    /// <summary>
-    /// 現在の入力を完全に消去する（リセットボタン・問題遷移用）
-    /// </summary>
     public void ResetInput()
     {
         FullInputString = "";
         currentSignalBuffer.Clear();
         hasPendingSignal = false;
-        isPressing = false; // 押しっぱなし状態も解除
-        
+        isPressing = false;
         if (fullTextDisplay != null) fullTextDisplay.text = "";
         if (bufferText != null) bufferText.text = "";
         if (AudioManager.Instance != null) AudioManager.Instance.StopSignal();
