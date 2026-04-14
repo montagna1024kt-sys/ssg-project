@@ -1,79 +1,126 @@
 using UnityEngine;
 using TMPro;
-using System; // 【修正点】Guidクラスを使用するために追加
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq; // OrderBy（シャッフル）に使用
+using System.Linq;
 using System.Text;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
 /// <summary>
-/// 【出題・判定管理クラス】
-/// ランダム出題、ガイド表示、確定時の正誤判定、ミス演出を一括管理する
+/// 【出題・判定・計測管理クラス：統計表示＆ポーズ対応版】
+/// リアルタイムの統計表示と、設定画面表示時のタイマー一時停止を制御する
 /// </summary>
 public class MorseQuestionManager : MonoBehaviour
 {
     // ==========================================
-    // ■ 参照・コンポーネント
+    // ■ 参照項目（追加分）
     // ==========================================
-    [Header("References")]
+    [Header("Stats UI")]
+    [SerializeField] private TextMeshProUGUI elapsedTimeText; // プレイ中の経過時間表示用
+    [SerializeField] private TextMeshProUGUI currentMissText;  // プレイ中のミス回数表示用
+    [SerializeField] private ResultManager resultManager;
     [SerializeField] private MorseInputHandler inputHandler;
+
+    [Header("UI References")]
     [SerializeField] private TextMeshProUGUI questionText;    
     [SerializeField] private TextMeshProUGUI guideText;       
     [SerializeField] private TextMeshProUGUI feedbackText; 
     [SerializeField] private Image backgroundPanel; 
 
-    // ==========================================
-    // ■ セッション設定（ランダム・ガイド）
-    // ==========================================
     [Header("Game Session Settings")]
     [SerializeField] private string[] questionPool = { "アキ", "スカウト", "ソナエヨツネニ", "タカ", "ユウキ" };
     public int questionCount = 3; 
     public bool isGuideActive = true; 
 
+    // ==========================================
+    // ■ 内部変数・計測データ
+    // ==========================================
     private List<string> currentSessionQuestions = new List<string>(); 
     private int currentQuestionIndex = 0;
     private string currentTargetWord;
     private bool isSuccess = false;
     private Color originalColor; 
 
+    private float accumulatedTime; // 過去の計測合計
+    private float lastResumeTime;  // 最後に再開した時刻
+    private bool isTimerPaused = true; 
+    
+    private int totalMissCount;
+    private int totalCharCount;
+
     // ==========================================
-    // ■ 初期化とイベント購読
+    // ■ タイマー制御メソッド
+    // ==========================================
+    public void PauseTimer()
+    {
+        if (isTimerPaused) return;
+        // 現在までの経過時間を累積に加算して停止
+        accumulatedTime += Time.time - lastResumeTime;
+        isTimerPaused = true;
+        
+        // 設定中は入力もロックする
+        if (inputHandler != null) inputHandler.IsInputLocked = true;
+    }
+
+    public void ResumeTimer()
+    {
+        if (!isTimerPaused) return;
+        // 再開時刻を記録
+        lastResumeTime = Time.time;
+        isTimerPaused = false;
+        
+        // 入力ロックを解除（ただし問題クリア後などは除く）
+        if (inputHandler != null && !isSuccess) inputHandler.IsInputLocked = false;
+    }
+
+    private float GetCurrentElapsedTime()
+    {
+        if (isTimerPaused) return accumulatedTime;
+        return accumulatedTime + (Time.time - lastResumeTime);
+    }
+
+    // ==========================================
+    // ■ セッション管理
     // ==========================================
     void Start()
     {
         if (backgroundPanel != null) originalColor = backgroundPanel.color;
-
         if (inputHandler != null)
         {
-            // 打鍵開始で「ミス！」表示を消去
             inputHandler.OnInputStarted += ClearFeedback;
-            // 文字確定の瞬間に判定を実行（Update監視より正確）
             inputHandler.OnCharacterConfirmed += CheckInput;
         }
-
-        SetupSession();
     }
 
-    private void ClearFeedback()
-    {
-        if (feedbackText != null && !isSuccess) feedbackText.text = "";
-    }
-
-    // ==========================================
-    // ■ 出題・ガイドロジック
-    // ==========================================
     public void SetupSession()
     {
-        // プールをシャッフルして指定数だけ抽出
-        currentSessionQuestions = questionPool
-            .OrderBy(x => Guid.NewGuid()) 
-            .Take(questionCount)
-            .ToList();
-
+        currentSessionQuestions = questionPool.OrderBy(x => Guid.NewGuid()).Take(questionCount).ToList();
         currentQuestionIndex = 0;
+        totalMissCount = 0;
+        totalCharCount = currentSessionQuestions.Sum(s => s.Length);
+
+        // タイマーのリセットと開始
+        accumulatedTime = 0;
+        lastResumeTime = Time.time;
+        isTimerPaused = false;
+
         StartNewQuestion();
+    }
+
+    void Update()
+    {
+        // 統計情報のリアルタイム更新
+        if (!isTimerPaused && !isSuccess)
+        {
+            float currentTime = GetCurrentElapsedTime();
+            if (elapsedTimeText != null) 
+                elapsedTimeText.text = $"TIME: {Mathf.FloorToInt(currentTime)}s";
+            
+            if (currentMissText != null) 
+                currentMissText.text = $"MISS: {totalMissCount}";
+        }
     }
 
     public void StartNewQuestion()
@@ -120,6 +167,21 @@ public class MorseQuestionManager : MonoBehaviour
     }
 
     // ==========================================
+    // ■ フィードバック制御
+    // ==========================================
+    /// <summary>
+    /// 新しい入力が始まったら「ミス！」などの表示を消す
+    /// </summary>
+    private void ClearFeedback()
+    {
+        // まだ正解していない（isSuccess = false）場合のみ、表示をクリアする
+        if (feedbackText != null && !isSuccess)
+        {
+            feedbackText.text = "";
+        }
+    }
+
+    // ==========================================
     // ■ 判定ロジック（イベント駆動）
     // ==========================================
     private void CheckInput()
@@ -129,6 +191,7 @@ public class MorseQuestionManager : MonoBehaviour
         string currentInput = inputHandler.FullInputString;
         int index = currentInput.Length - 1;
 
+        Debug.Log(currentInput);
         // 1文字ごとの正誤判定（1文字目から確実に動作）
         if (index >= 0 && index < currentTargetWord.Length)
         {
@@ -151,6 +214,7 @@ public class MorseQuestionManager : MonoBehaviour
     // ==========================================
     private void OnMistake()
     {
+        totalMissCount++; // ミス回数を加算
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySE(SESoundType.Incorrect);
         feedbackText.text = "<color=red>ミス！リセットされました</color>";
         StartCoroutine(FlashBackground());
@@ -166,7 +230,7 @@ public class MorseQuestionManager : MonoBehaviour
         backgroundPanel.color = originalColor;
     }
 
-    private IEnumerator HandleCorrectAnswer()
+private IEnumerator HandleCorrectAnswer()
     {
         isSuccess = true;
         inputHandler.IsInputLocked = true; 
@@ -176,9 +240,36 @@ public class MorseQuestionManager : MonoBehaviour
         yield return new WaitForSeconds(1.5f); 
 
         currentQuestionIndex++;
-        StartNewQuestion();
+        
+        if (currentQuestionIndex >= currentSessionQuestions.Count)
+        {
+            // 全問クリア！リザルトへ
+            FinishGame();
+        }
+        else
+        {
+            StartNewQuestion();
+        }
     }
 
+
+    private void FinishGame()
+    {
+        PauseTimer(); // 終了時にタイマー停止
+        float finalTime = GetCurrentElapsedTime();
+        
+        GameResultData results = new GameResultData
+        {
+            ClearTime = finalTime,
+            MissCount = totalMissCount,
+            TotalQuestions = questionCount,
+            TotalChars = totalCharCount
+        };
+
+        // UIを切り替えて結果を表示
+        if (UIManager.Instance != null) UIManager.Instance.ShowPanel(GameState.Result);
+        if (resultManager != null) resultManager.ShowResult(results);
+    }
     public void OnResetButtonClicked()
     {
         if (isSuccess) return; 

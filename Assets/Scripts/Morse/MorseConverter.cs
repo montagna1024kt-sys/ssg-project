@@ -92,8 +92,9 @@ public class MorseConverter : MonoBehaviour
     {
         if (currentSignalToChar != null && currentSignalToChar.TryGetValue(signal, out string character))
             return character;
-        
+
         return "？"; // 辞書にない符号の場合は「？」を返す
+        
     }
 
     /// <summary>

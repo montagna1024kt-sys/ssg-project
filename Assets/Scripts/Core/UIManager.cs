@@ -1,10 +1,16 @@
 using UnityEngine;
 
 /// <summary>
-/// 各UIパネルの表示・非表示を集中管理するクラス
+/// 【UI全体管理クラス】
+/// パネル遷移と、設定画面開閉時のポーズ処理を仲介する
 /// </summary>
 public class UIManager : MonoBehaviour
 {
+    public static UIManager Instance { get; private set; }
+
+    [Header("References")]
+    [SerializeField] private MorseQuestionManager questionManager;
+
     [Header("UI Panels")]
     [SerializeField] private GameObject topPanel;
     [SerializeField] private GameObject modeSelectPanel;
@@ -12,61 +18,60 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private GameObject settingsPanel;
 
-    [Header("Mobile Support")]
-    [SerializeField] private GameObject mobileInputButton;
+    private GameState currentState;
+    private GameState previousState;
 
-    // AwakeはStartよりも先に呼ばれるため、初期化の競合を防ぐためにここで実行
     void Awake()
     {
+        if (Instance == null) { Instance = this; }
+        else { Destroy(gameObject); }
         InitializeUI();
     }
 
-    /// <summary>
-    /// すべてのパネルを非表示にする（初期化用）
-    /// </summary>
-    public void InitializeUI()
-    {
-        if (topPanel != null) topPanel.SetActive(false);
-        if (modeSelectPanel != null) modeSelectPanel.SetActive(false);
-        if (morsePlayPanel != null) morsePlayPanel.SetActive(false);
-        if (resultPanel != null) resultPanel.SetActive(false);
-        if (settingsPanel != null) settingsPanel.SetActive(false);
-    }
-
-    /// <summary>
-    /// 指定されたゲーム状態に応じて表示パネルを切り替える
-    /// </summary>
     public void ShowPanel(GameState state)
     {
+        // --- 設定画面を開く際のポーズ処理 ---
+        if (state == GameState.Settings)
+        {
+            previousState = currentState;
+            if (questionManager != null) questionManager.PauseTimer();
+        }
+
+        // ゲーム開始時の初期化
+        if (state == GameState.MorsePlay && (currentState == GameState.Top || currentState == GameState.ModeSelect))
+        {
+            if (questionManager != null) questionManager.SetupSession();
+        }
+
+        currentState = state;
         InitializeUI(); 
 
         switch (state)
         {
-            case GameState.Top:
-                if (topPanel != null) topPanel.SetActive(true);
-                break;
-            case GameState.ModeSelect:
-                if (modeSelectPanel != null) modeSelectPanel.SetActive(true);
-                break;
-            case GameState.MorsePlay:
-                if (morsePlayPanel != null) morsePlayPanel.SetActive(true);
-                CheckDevice();
-                break;
-            case GameState.Result:
-                if (resultPanel != null) resultPanel.SetActive(true);
-                break;
-            case GameState.Settings:
-                if (settingsPanel != null) settingsPanel.SetActive(true);
-                break;
+            case GameState.Top: topPanel.SetActive(true); break;
+            case GameState.ModeSelect: modeSelectPanel.SetActive(true); break;
+            case GameState.MorsePlay: morsePlayPanel.SetActive(true); break;
+            case GameState.Result: resultPanel.SetActive(true); break;
+            case GameState.Settings: settingsPanel.SetActive(true); break;
         }
     }
 
-    private void CheckDevice()
+    public void CloseSettings()
     {
-        if (mobileInputButton != null)
+        // --- 設定画面を閉じる際の再開処理 ---
+        if (previousState == GameState.MorsePlay)
         {
-            bool isMobile = Application.isMobilePlatform;
-            mobileInputButton.SetActive(isMobile);
+            if (questionManager != null) questionManager.ResumeTimer();
         }
+        ShowPanel(previousState);
+    }
+
+    public void InitializeUI()
+    {
+        topPanel.SetActive(false);
+        modeSelectPanel.SetActive(false);
+        morsePlayPanel.SetActive(false);
+        resultPanel.SetActive(false);
+        settingsPanel.SetActive(false);
     }
 }
