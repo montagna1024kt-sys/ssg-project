@@ -1,48 +1,50 @@
 using UnityEngine;
-using UnityEngine.UI;
 
-/// <summary>
-/// SEの種類を定義
-/// </summary>
-public enum SESoundType { Correct, Incorrect, Click }
+public enum SESoundType { Correct, Incorrect, Signal, ButtonClick, GameStart }
 
-/// <summary>
-/// 音響と光学信号を一括管理するクラス
-/// </summary>
-[RequireComponent(typeof(AudioSource))]
 public class AudioManager : MonoBehaviour
 {
-    public static AudioManager Instance;
+    public static AudioManager Instance { get; private set; }
 
-    [Header("Audio Components")]
-    [SerializeField] private AudioSource signalSource; // モールス音用
-    [SerializeField] private AudioSource seSource;     // システムSE用
-    [SerializeField] private AudioClip toneClip; 
+    [Header("Audio Sources")]
+    [SerializeField] private AudioSource bgmSource;
+    [SerializeField] private AudioSource seSource;
+    [SerializeField] private AudioSource signalSource; // モールス音専用
 
-    [Header("SE Clips")]
+    [Header("Audio Clips")]
+    [SerializeField] private AudioClip bgmClip;
     [SerializeField] private AudioClip correctSE;
     [SerializeField] private AudioClip incorrectSE;
-
-    [Header("Visual Components")]
-    [SerializeField] private Image signalLight; 
-    [SerializeField] private Color onColor = Color.yellow; 
-    [SerializeField] private Color offColor = Color.black;  
+    [SerializeField] private AudioClip buttonClickSE;
+    [SerializeField] private AudioClip gameStartSE;
+    [SerializeField] private AudioClip morseSignalClip;
 
     void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
-
-        if (signalSource == null) signalSource = GetComponent<AudioSource>();
-        signalSource.playOnAwake = false;
-        
-        // SE用のAudioSourceが設定されていなければ追加
-        if (seSource == null) seSource = gameObject.AddComponent<AudioSource>();
+        if (Instance == null) { Instance = this; DontDestroyOnLoad(gameObject); }
+        else { Destroy(gameObject); }
     }
 
-    /// <summary>
-    /// システム音（正解・不正解など）を単発再生する
-    /// </summary>
+    void Start()
+    {
+        // BGMの初期設定と再生
+        if (bgmSource != null && bgmClip != null)
+        {
+            bgmSource.clip = bgmClip;
+            bgmSource.loop = true;
+            bgmSource.Play();
+        }
+    }
+
+    // --- 音量設定 ---
+    public void SetBGMVolume(float volume) { if (bgmSource != null) bgmSource.volume = volume; }
+    public void SetSEVolume(float volume) 
+    { 
+        if (seSource != null) seSource.volume = volume;
+        if (signalSource != null) signalSource.volume = volume;
+    }
+
+    // --- 再生制御 ---
     public void PlaySE(SESoundType type)
     {
         AudioClip clip = null;
@@ -50,28 +52,21 @@ public class AudioManager : MonoBehaviour
         {
             case SESoundType.Correct: clip = correctSE; break;
             case SESoundType.Incorrect: clip = incorrectSE; break;
+            case SESoundType.ButtonClick: clip = buttonClickSE; break;
+            case SESoundType.GameStart: clip = gameStartSE; break;
         }
-
-        if (clip != null && seSource != null)
-        {
-            seSource.PlayOneShot(clip);
-        }
+        if (clip != null) seSource.PlayOneShot(clip);
     }
 
     public void StartSignal()
     {
-        if (signalSource != null && toneClip != null)
+        if (signalSource != null && morseSignalClip != null && !signalSource.isPlaying)
         {
-            signalSource.clip = toneClip;
+            signalSource.clip = morseSignalClip;
             signalSource.loop = true;
             signalSource.Play();
         }
-        if (signalLight != null) signalLight.color = onColor;
     }
 
-    public void StopSignal()
-    {
-        if (signalSource != null) signalSource.Stop();
-        if (signalLight != null) signalLight.color = offColor;
-    }
+    public void StopSignal() { if (signalSource != null) signalSource.Stop(); }
 }

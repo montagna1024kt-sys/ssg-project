@@ -17,6 +17,11 @@ public class MorseQuestionManager : MonoBehaviour
     // ==========================================
     // ■ 参照項目（追加分）
     // ==========================================
+
+    [Header("Countdown UI")]
+    [SerializeField] private TextMeshProUGUI countdownText; // 画面中央の大きな数字用
+
+
     [Header("Stats UI")]
     [SerializeField] private TextMeshProUGUI elapsedTimeText; // プレイ中の経過時間表示用
     [SerializeField] private TextMeshProUGUI currentMissText;  // プレイ中のミス回数表示用
@@ -96,27 +101,61 @@ public class MorseQuestionManager : MonoBehaviour
 
     public void SetupSession()
     {
-        currentSessionQuestions = questionPool.OrderBy(x => Guid.NewGuid()).Take(questionCount).ToList();
-        currentQuestionIndex = 0;
+// 1. 準備（タイマーは停止状態）
+        isTimerPaused = true;
+        isSuccess = false;
         totalMissCount = 0;
+        currentQuestionIndex = 0;
+        currentSessionQuestions = questionPool.OrderBy(x => System.Guid.NewGuid()).Take(questionCount).ToList();
         totalCharCount = currentSessionQuestions.Sum(s => s.Length);
 
-        // タイマーのリセットと開始
+        // 2. UIを一時非表示にする
+        questionText.text = "";
+        guideText.text = "";
+        if (elapsedTimeText != null) elapsedTimeText.text = "TIME: 0s";
+        if (currentMissText != null) currentMissText.text = "MISS: 0";
+        if (inputHandler != null) inputHandler.IsInputLocked = true;
+
+        // 3. カウントダウン開始
+        StopAllCoroutines();
+        StartCoroutine(CountdownCoroutine());
+    }
+
+    private IEnumerator CountdownCoroutine()
+    {
+        if (countdownText != null) countdownText.gameObject.SetActive(true);
+
+        for (int i = 3; i > 0; i--)
+        {
+            if (countdownText != null) countdownText.text = i.ToString();
+            // ここで「ピッ」という短いSEを鳴らしても良いでしょう
+            yield return new WaitForSeconds(1.0f);
+        }
+
+        if (countdownText != null) countdownText.text = "START!";
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySE(SESoundType.GameStart);
+        
+        yield return new WaitForSeconds(0.5f);
+        
+        if (countdownText != null) countdownText.gameObject.SetActive(false);
+
+        // 4. ゲーム開始
         accumulatedTime = 0;
         lastResumeTime = Time.time;
         isTimerPaused = false;
-
+        
         StartNewQuestion();
     }
-
+    
     void Update()
     {
         // 統計情報のリアルタイム更新
         if (!isTimerPaused && !isSuccess)
         {
             float currentTime = GetCurrentElapsedTime();
+            // Mathf.FloorToInt をやめて、F1 (小数点第1位) で表示
             if (elapsedTimeText != null) 
-                elapsedTimeText.text = $"TIME: {Mathf.FloorToInt(currentTime)}s";
+                elapsedTimeText.text = $"TIME: {currentTime:F1}s";
             
             if (currentMissText != null) 
                 currentMissText.text = $"MISS: {totalMissCount}";
@@ -234,16 +273,23 @@ private IEnumerator HandleCorrectAnswer()
     {
         isSuccess = true;
         inputHandler.IsInputLocked = true; 
+        // --- 修正箇所：最後の問題かどうかを判定し、即座にタイマーを止める ---
+        bool isLastQuestion = (currentQuestionIndex + 1 >= currentSessionQuestions.Count);
+        if (isLastQuestion)
+        {
+            PauseTimer(); // 演出待ちの前に時計をロック！
+        }
+        // -------------------------------------------------------------
+
         feedbackText.text = "<color=yellow>正解！</color>";
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySE(SESoundType.Correct);
 
-        yield return new WaitForSeconds(1.5f); 
+        yield return new WaitForSeconds(1.0f); // この1秒間はもう計測されません
 
         currentQuestionIndex++;
         
-        if (currentQuestionIndex >= currentSessionQuestions.Count)
+        if (isLastQuestion)
         {
-            // 全問クリア！リザルトへ
             FinishGame();
         }
         else

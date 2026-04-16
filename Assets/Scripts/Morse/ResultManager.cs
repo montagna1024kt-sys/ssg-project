@@ -13,6 +13,7 @@ public class ResultManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI missText;
     [SerializeField] private TextMeshProUGUI rankText;
     [SerializeField] private TextMeshProUGUI commentText;
+    [SerializeField] private TextMeshProUGUI speedText; // 追加：1文字あたりの時間用
 
     // ==========================================
     // ■ リザルト表示メイン
@@ -24,6 +25,13 @@ public class ResultManager : MonoBehaviour
         
         // ミス回数表示
         if (missText != null) missText.text = $"ミス回数: {data.MissCount}回";
+
+        // --- 追加：1文字あたりの打鍵速度の計算と表示 ---
+        if (data.TotalChars > 0)
+        {
+            float timePerChar = data.ClearTime / data.TotalChars;
+            if (speedText != null) speedText.text = $"打鍵速度: {timePerChar:F2}s / 文字";
+        }
 
         // ランク判定と表示
         string rank = CalculateRank(data);
