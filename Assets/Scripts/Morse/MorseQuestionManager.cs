@@ -125,6 +125,16 @@ public class MorseQuestionManager : MonoBehaviour
     {
         if (countdownText != null) countdownText.gameObject.SetActive(true);
 
+        // --- ここで GameStart SE を鳴らす！ ---
+        if (countdownText != null) countdownText.text = "START!";
+        
+        if (AudioManager.Instance != null)
+        {
+            // 先ほど設定した GameStart 用の列挙型を指定
+            AudioManager.Instance.PlaySE(SESoundType.GameStart);
+        }
+        // ------------------------------------
+
         for (int i = 3; i > 0; i--)
         {
             if (countdownText != null) countdownText.text = i.ToString();
@@ -133,7 +143,7 @@ public class MorseQuestionManager : MonoBehaviour
         }
 
         if (countdownText != null) countdownText.text = "START!";
-        if (AudioManager.Instance != null) AudioManager.Instance.PlaySE(SESoundType.GameStart);
+
         
         yield return new WaitForSeconds(0.5f);
         

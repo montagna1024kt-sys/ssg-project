@@ -43,10 +43,11 @@ public class MorseInputHandler : MonoBehaviour
     {
         if (IsInputLocked) return;
 
+        // キーボード入力の監視（モバイルでもPCでの動作確認用に残すのが一般的）
         if (Input.GetKeyDown(KeyCode.Space)) StartPress();
         if (Input.GetKeyUp(KeyCode.Space)) EndPress();
 
-        // キーを離して3T（文字区切り時間）経過したら自動確定
+        // 自動確定ロジック（ここは変更なし）
         if (!isPressing && hasPendingSignal)
         {
             float idleTime = Time.time - releaseStartTime;

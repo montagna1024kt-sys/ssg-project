@@ -55,7 +55,19 @@ public class AudioManager : MonoBehaviour
             case SESoundType.ButtonClick: clip = buttonClickSE; break;
             case SESoundType.GameStart: clip = gameStartSE; break;
         }
-        if (clip != null) seSource.PlayOneShot(clip);
+
+        // --- ここに安全対策を追加 ---
+        if (clip == null)
+        {
+            Debug.LogWarning($"AudioManager: {type} の AudioClip が設定されていません！");
+            return; 
+        }
+        // --------------------------
+
+        if (seSource != null)
+        {
+            seSource.PlayOneShot(clip);
+        }
     }
 
     public void StartSignal()
@@ -69,4 +81,21 @@ public class AudioManager : MonoBehaviour
     }
 
     public void StopSignal() { if (signalSource != null) signalSource.Stop(); }
+
+    /// <summary>
+    /// インスペクターのOnClickから呼ぶためのメソッド（引数なし）
+    /// </summary>
+    public void PlayButtonClickSE()
+    {
+        PlaySE(SESoundType.ButtonClick);
+    }
+
+    /// <summary>
+    /// インスペクターから数字（int）で音を指定して鳴らす用
+    /// 0=Correct, 1=Incorrect, 2=Signal, 3=ButtonClick, 4=GameStart
+    /// </summary>
+    public void PlaySEByIndex(int index)
+    {
+        PlaySE((SESoundType)index);
+}
 }
