@@ -34,8 +34,17 @@ public class MorseQuestionManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI feedbackText; 
     [SerializeField] private Image backgroundPanel; 
 
-    [Header("Game Session Settings")]
-    [SerializeField] private string[] questionPool = { "アキ", "スカウト", "ソナエヨツネニ", "タカ", "ユウキ" };
+// ==========================================
+    // ■ 出題リスト（カテゴリ別）
+    // ==========================================
+    [Header("Question Data")]
+    [SerializeField] private string[] practiceAlphabet = { "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ", "゛", "゜" }; // 50音
+    [SerializeField] private string[] introWords = { "アキ", "ウミ", "タカ", "イヌ" };
+    [SerializeField] private string[] advancedWords = { "スカウト", "ソナエヨ", "ホンノウ", "ミライ" };
+    [SerializeField] private string[] demonWords = { "ソナエヨツネニ", "モールスシンゴウ", "デンパトウ" };
+
+    private GameMode selectedMode;
+    private Difficulty selectedDifficulty;
     public int questionCount = 3; 
     public bool isGuideActive = true; 
 
@@ -99,14 +108,38 @@ public class MorseQuestionManager : MonoBehaviour
         }
     }
 
+    public void SetSessionSettings(GameMode mode, Difficulty diff)
+    {
+        selectedMode = mode;
+        selectedDifficulty = diff;
+    }
+
     public void SetupSession()
     {
 // 1. 準備（タイマーは停止状態）
-        isTimerPaused = true;
-        isSuccess = false;
-        totalMissCount = 0;
+// 1. モードに応じてプールを選択
+        string[] pool = practiceAlphabet;
+        if (selectedMode == GameMode.Practical)
+        {
+            switch (selectedDifficulty)
+            {
+                case Difficulty.Intro: pool = introWords; break;
+                case Difficulty.Advanced: pool = advancedWords; break;
+                case Difficulty.Demon: pool = demonWords; break;
+            }
+        }
+
+        // 2. シャッフルして抽出
+        currentSessionQuestions = pool.OrderBy(x => Guid.NewGuid()).Take(questionCount).ToList();
+        
+        // --- 修正：濁点・半濁点をバラバラにする処理 ---
+        for (int i = 0; i < currentSessionQuestions.Count; i++)
+        {
+            currentSessionQuestions[i] = NormalizeJapanese(currentSessionQuestions[i]);
+        }
+
         currentQuestionIndex = 0;
-        currentSessionQuestions = questionPool.OrderBy(x => System.Guid.NewGuid()).Take(questionCount).ToList();
+        totalMissCount = 0;
         totalCharCount = currentSessionQuestions.Sum(s => s.Length);
 
         // 2. UIを一時非表示にする
@@ -213,6 +246,25 @@ public class MorseQuestionManager : MonoBehaviour
             sb.Append("  ");
         }
         guideText.text = sb.ToString().Trim();
+    }
+
+    /// <summary>
+    /// 日本語の「ガ」などを「カ」「゛」の2文字に分解する
+    /// </summary>
+    private string NormalizeJapanese(string text)
+    {
+        // .NETの正規化を利用して「ガ」を「カ+結合用濁点」に分解
+        string normalized = text.Normalize(NormalizationForm.FormD);
+        
+        // 結合用濁点を、モールス辞書の「゛」「゜」に置換
+        StringBuilder sb = new StringBuilder();
+        foreach (char c in normalized)
+        {
+            if (c == '\u3099') sb.Append("゛");      // 結合濁点
+            else if (c == '\u309A') sb.Append("゜"); // 結合半濁点
+            else sb.Append(c);
+        }
+        return sb.ToString();
     }
 
     // ==========================================

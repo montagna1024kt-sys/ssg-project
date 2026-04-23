@@ -16,7 +16,8 @@ public enum MorseMode
 /// </summary>
 public class MorseConverter : MonoBehaviour
 {
-    public static MorseConverter Instance;
+
+    public static MorseConverter Instance { get; private set; }
 
     // 現在使用中の辞書（実行時にSetModeで切り替わる）
     private Dictionary<string, string> currentSignalToChar = new Dictionary<string, string>();
@@ -24,7 +25,8 @@ public class MorseConverter : MonoBehaviour
 
     // --- 和文辞書（信号 -> 文字） 重複を厳密にチェック済み ---
     // ※和文モールスの標準規格に基づいた定義
-    private Dictionary<string, string> wabunSignalDict = new Dictionary<string, string>() {
+    private Dictionary<string, string> signalToCharDict = new Dictionary<string, string>()
+        {
 // あ行
         {"－－・－－", "ア"}, {"・－", "イ"}, {"・・－", "ウ"}, {"－・－－－", "エ"}, {"・－・・・", "オ"},
         // か行
@@ -56,6 +58,8 @@ public class MorseConverter : MonoBehaviour
         {"・－", "A"}, {"－・・・", "B"}, {"－・－・", "C"}, {"－・・", "D"}, {"・", "E"}
     };
 
+    private Dictionary<string, string> charToSignalDict = new Dictionary<string, string>();
+
     void Awake()
     {
         // シングルトンパターンの確立：シーン内に一つだけ存在することを保証
@@ -72,17 +76,13 @@ public class MorseConverter : MonoBehaviour
     /// <param name="mode">切り替えたいモード</param>
     public void SetMode(MorseMode mode)
     {
-        // 指定されたモードに応じて参照する辞書を切り替える
-        currentSignalToChar = (mode == MorseMode.Wabun) ? wabunSignalDict : eibunSignalDict;
-
-        // 逆引き用辞書をリセットして再構築（自動再生機能で使用）
-        currentCharToSignal.Clear();
-        foreach (var pair in currentSignalToChar)
-        {
-            if (!currentCharToSignal.ContainsKey(pair.Value))
-                currentCharToSignal.Add(pair.Value, pair.Key);
-        }
-        Debug.Log($"モールスモード切替完了: {mode}");
+        foreach (var pair in signalToCharDict)
+                {
+                    // 同じ符号を持つ文字（ンとヰなど）があるため、重複は無視して登録
+                    if (!charToSignalDict.ContainsKey(pair.Value))
+                        charToSignalDict.Add(pair.Value, pair.Key);
+                Debug.Log($"モールスモード切替完了: {mode}");
+                }
     }
 
     /// <summary>
@@ -90,10 +90,7 @@ public class MorseConverter : MonoBehaviour
     /// </summary>
     public string GetChar(string signal)
     {
-        if (currentSignalToChar != null && currentSignalToChar.TryGetValue(signal, out string character))
-            return character;
-
-        return "？"; // 辞書にない符号の場合は「？」を返す
+        return signalToCharDict.ContainsKey(signal) ? signalToCharDict[signal] : "";
         
     }
 
@@ -102,9 +99,6 @@ public class MorseConverter : MonoBehaviour
     /// </summary>
     public string GetSignal(string character)
     {
-        if (currentCharToSignal != null && currentCharToSignal.TryGetValue(character, out string signal))
-            return signal;
-        
-        return ""; // 該当する文字がない場合は空文字を返す
+        return charToSignalDict.ContainsKey(character) ? charToSignalDict[character] : "";
     }
 }
