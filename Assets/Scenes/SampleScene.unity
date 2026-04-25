@@ -5500,9 +5500,9 @@ AudioSource:
   m_GameObject: {fileID: 1141662552}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 5193694624210783941, guid: 33d155960a0a96e4e9e02d2bd5945ebc, type: 2}
   m_audioClip: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0
@@ -6903,12 +6903,12 @@ AudioSource:
   m_GameObject: {fileID: 1451024633}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 7583399948220148236, guid: 33d155960a0a96e4e9e02d2bd5945ebc, type: 2}
   m_audioClip: {fileID: 0}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
@@ -7738,12 +7738,12 @@ MonoBehaviour:
   bgmSource: {fileID: 1451024635}
   seSource: {fileID: 1141662554}
   signalSource: {fileID: 242079569}
-  bgmClip: {fileID: 8300000, guid: ac9a85de50ea7ba44a2aa08087b9581a, type: 3}
+  bgmClip: {fileID: 8300000, guid: a179498381229444499f216777be0082, type: 3}
   correctSE: {fileID: 8300000, guid: c81b9c018c1e9ab48adc257619c584fa, type: 3}
   incorrectSE: {fileID: 8300000, guid: 93abcd2cee175e447a94eb6bff692c08, type: 3}
   buttonClickSE: {fileID: 8300000, guid: a7ee7fc36e5abbd4ba2b79d9ed4d26e3, type: 3}
   gameStartSE: {fileID: 8300000, guid: 1bd77a29b24e9184f8a2804a4dc838aa, type: 3}
-  morseSignalClip: {fileID: 8300000, guid: 77f9fdabb1a1f4846a3f225c8556ad7f, type: 3}
+  morseSignalClip: {fileID: 8300000, guid: df4a253c9c7299e469260c0a53e16dc6, type: 3}
 --- !u!82 &1617862532
 AudioSource:
   m_ObjectHideFlags: 0
