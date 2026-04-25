@@ -38,10 +38,11 @@ public class MorseQuestionManager : MonoBehaviour
     // ■ 出題リスト（カテゴリ別）
     // ==========================================
     [Header("Question Data")]
-    [SerializeField] private string[] practiceAlphabet = { "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ", "゛", "゜" }; // 50音
+    [SerializeField] private string[] practiceAlphabet = { "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ","サ","シ","ス", "セ", "ソ", "タ", "チ", "ツ", "テ", "ト", "ナ", "ニ", "ヌ", "ネ", "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "マ", "ミ", "ム", "メ", "モ", "ヤ", "ユ", "ヨ", "ワ", "ヰ（イ）",  "ヱ（エ）", "ヲ", "゛", "゜" }; // 50音
     [SerializeField] private string[] introWords = { "アキ", "ウミ", "タカ", "イヌ" };
     [SerializeField] private string[] advancedWords = { "スカウト", "ソナエヨ", "ホンノウ", "ミライ" };
     [SerializeField] private string[] demonWords = { "ソナエヨツネニ", "モールスシンゴウ", "デンパトウ" };
+
 
     private GameMode selectedMode;
     private Difficulty selectedDifficulty;
@@ -100,6 +101,7 @@ public class MorseQuestionManager : MonoBehaviour
     // ==========================================
     void Start()
     {
+        Debug.Log(practiceAlphabet.Length);
         if (backgroundPanel != null) originalColor = backgroundPanel.color;
         if (inputHandler != null)
         {
@@ -116,6 +118,7 @@ public class MorseQuestionManager : MonoBehaviour
 
     public void SetupSession()
     {
+        
 // 1. 準備（タイマーは停止状態）
 // 1. モードに応じてプールを選択
         string[] pool = practiceAlphabet;
@@ -181,6 +184,13 @@ public class MorseQuestionManager : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
         
         if (countdownText != null) countdownText.gameObject.SetActive(false);
+
+        // 念入りにここでもロック解除を呼ぶ
+        if (inputHandler != null) 
+        {
+            inputHandler.ResetInput(); // 溜まった入力をクリア
+            inputHandler.IsInputLocked = false; 
+        }
 
         // 4. ゲーム開始
         accumulatedTime = 0;

@@ -1242,7 +1242,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2122,7 +2122,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2137,8 +2137,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278219735
+  m_fontColor: {r: 0.8415094, g: 0.4492433, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5301,7 +5301,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -5688,7 +5688,7 @@ GameObject:
   - component: {fileID: 1151127557}
   - component: {fileID: 1151127556}
   m_Layer: 5
-  m_Name: ResultText
+  m_Name: ResultFeedBackText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5727,7 +5727,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -6444,7 +6444,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -7542,13 +7542,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u5165\u529B\u6B04"
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b62c10479be08454daed138d012d8983, type: 2}
   m_sharedMaterial: {fileID: 1911121621345366084, guid: b62c10479be08454daed138d012d8983, type: 2}
@@ -7645,6 +7645,7 @@ GameObject:
   - component: {fileID: 1617862535}
   - component: {fileID: 1617862536}
   - component: {fileID: 1617862537}
+  - component: {fileID: 1617862538}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -7709,6 +7710,7 @@ MonoBehaviour:
   buffer: 0.05
   bufferText: {fileID: 291900045}
   fullTextDisplay: {fileID: 1582948012}
+  lightController: {fileID: 1617862538}
 --- !u!114 &1617862530
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7908,6 +7910,38 @@ MonoBehaviour:
   - "\u30AF"
   - "\u30B1"
   - "\u30B3"
+  - "\u30B5"
+  - "\u30B7"
+  - "\u30B9"
+  - "\u30BB"
+  - "\u30BD"
+  - "\u30BF"
+  - "\u30C1"
+  - "\u30C4"
+  - "\u30C6"
+  - "\u30C8"
+  - "\u30CA"
+  - "\u30CB"
+  - "\u30CC"
+  - "\u30CD"
+  - "\u30CE"
+  - "\u30CF"
+  - "\u30D2"
+  - "\u30D5"
+  - "\u30D8"
+  - "\u30DB"
+  - "\u30DE"
+  - "\u30DF"
+  - "\u30E0"
+  - "\u30E1"
+  - "\u30E2"
+  - "\u30E4"
+  - "\u30E6"
+  - "\u30E8"
+  - "\u30EF"
+  - "\u30F0"
+  - "\u30F1"
+  - "\u30F2"
   - "\u309B"
   - "\u309C"
   introWords:
@@ -7924,7 +7958,7 @@ MonoBehaviour:
   - "\u30BD\u30CA\u30A8\u30E8\u30C4\u30CD\u30CB"
   - "\u30E2\u30FC\u30EB\u30B9\u30B7\u30F3\u30B4\u30A6"
   - "\u30C7\u30F3\u30D1\u30C8\u30A6"
-  questionCount: 3
+  questionCount: 10
   isGuideActive: 1
 --- !u!114 &1617862536
 MonoBehaviour:
@@ -7956,6 +7990,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   questionManager: {fileID: 1617862535}
+--- !u!114 &1617862538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617862525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88e20e4a90cc4e64ea281fa42ee051e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lightImage: {fileID: 1103426269}
+  onColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  offColor: {r: 0.2, g: 0.2, b: 0, a: 1}
 --- !u!1 &1633477966
 GameObject:
   m_ObjectHideFlags: 0
@@ -8704,7 +8753,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -8928,9 +8977,9 @@ RectTransform:
   - {fileID: 588184671}
   m_Father: {fileID: 1143925154}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 708, y: -192}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -105, y: 36}
   m_SizeDelta: {x: 160, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1881663756
@@ -9458,7 +9507,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -9871,7 +9920,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:

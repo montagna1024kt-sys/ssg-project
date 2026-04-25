@@ -20,6 +20,8 @@ public class MorseInputHandler : MonoBehaviour
     [SerializeField] private TextMeshProUGUI bufferText;    // 打鍵中の符号表示
     [SerializeField] private TextMeshProUGUI fullTextDisplay; // 確定済み文字列の表示
 
+    [SerializeField] private MorseLightController lightController; // ライトへの参照
+
     // ==========================================
     // ■ 状態管理・外部通知（イベント）
     // ==========================================
@@ -63,12 +65,15 @@ public class MorseInputHandler : MonoBehaviour
     // ==========================================
     public void StartPress()
     {
-        if (IsInputLocked) return;
+        if (IsInputLocked || isPressing) return; // すでに押下中なら無視
         OnInputStarted?.Invoke(); // マネージャー側に「入力を始めた」と伝える
 
         pressStartTime = Time.time;
         isPressing = true;
         hasPendingSignal = true;
+
+        // --- ここでライトを点灯！ ---
+        if (lightController != null) lightController.SetLight(true);
         if (AudioManager.Instance != null) AudioManager.Instance.StartSignal();
     }
 
@@ -78,6 +83,9 @@ public class MorseInputHandler : MonoBehaviour
         float duration = Time.time - pressStartTime;
         releaseStartTime = Time.time;
         isPressing = false;
+        // --- ここでライトを消灯！ ---
+        if (lightController != null) lightController.SetLight(false);
+        
         if (AudioManager.Instance != null) AudioManager.Instance.StopSignal();
 
         // 長さによる記号判定
