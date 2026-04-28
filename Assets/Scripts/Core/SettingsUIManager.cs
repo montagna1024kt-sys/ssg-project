@@ -14,6 +14,9 @@ public class SettingsUIManager : MonoBehaviour
     [SerializeField] private Slider bgmSlider;
     [SerializeField] private Slider seSlider;
 
+    [Header("Guide Settings")]
+    [SerializeField] private Toggle guideToggle; // 追加：ガイド用のToggle
+
     [Header("Logic References")]
     [SerializeField] private MorseInputHandler inputHandler;
     [SerializeField] private MorseQuestionManager questionManager;
@@ -26,6 +29,11 @@ public class SettingsUIManager : MonoBehaviour
             speedSlider.value = inputHandler.unitTime;
             bufferSlider.value = inputHandler.buffer;
             UpdateSliderTexts();
+        }
+
+        if (questionManager != null && guideToggle != null)
+        {
+            guideToggle.isOn = questionManager.ShowGuide;
         }
 
         // リスナー登録
@@ -61,5 +69,13 @@ public class SettingsUIManager : MonoBehaviour
     {
         if (speedValueText != null) speedValueText.text = speedSlider.value.ToString("F2") + "s";
         if (bufferValueText != null) bufferValueText.text = bufferSlider.value.ToString("F2") + "s";
+    }
+
+    private void OnGuideToggleChanged(bool isOn)
+    {
+        if (questionManager != null)
+        {
+            questionManager.ShowGuide = isOn;
+        }
     }
 }

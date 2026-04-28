@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// 【UI全体管理クラス】
@@ -17,7 +18,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject morsePlayPanel;
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private GameObject settingsPanel;
-
+    [SerializeField] private GameObject explainPanel;
     private GameState currentState;
     private GameState previousState;
 
@@ -53,6 +54,7 @@ public class UIManager : MonoBehaviour
             case GameState.MorsePlay: morsePlayPanel.SetActive(true); break;
             case GameState.Result: resultPanel.SetActive(true); break;
             case GameState.Settings: settingsPanel.SetActive(true); break;
+            case GameState.Explain:  explainPanel.SetActive(true); break;
         }
     }
 
@@ -73,5 +75,6 @@ public class UIManager : MonoBehaviour
         morsePlayPanel.SetActive(false);
         resultPanel.SetActive(false);
         settingsPanel.SetActive(false);
+        explainPanel.SetActive(false);
     }
 }

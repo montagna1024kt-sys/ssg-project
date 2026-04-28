@@ -34,11 +34,14 @@ public class MorseQuestionManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI feedbackText; 
     [SerializeField] private Image backgroundPanel; 
 
+    [Header("Settings")]
+    public bool ShowGuide = true;
+
 // ==========================================
     // ■ 出題リスト（カテゴリ別）
     // ==========================================
     [Header("Question Data")]
-    [SerializeField] private string[] practiceAlphabet = { "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ","サ","シ","ス", "セ", "ソ", "タ", "チ", "ツ", "テ", "ト", "ナ", "ニ", "ヌ", "ネ", "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "マ", "ミ", "ム", "メ", "モ", "ヤ", "ユ", "ヨ", "ワ", "ヰ（イ）",  "ヱ（エ）", "ヲ", "゛", "゜" }; // 50音
+    [SerializeField] private string[] practiceAlphabet = { "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ","サ","シ","ス", "セ", "ソ", "タ", "チ", "ツ", "テ", "ト", "ナ", "ニ", "ヌ", "ネ", "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "マ", "ミ", "ム", "メ", "モ", "ヤ", "ユ", "ヨ", "ワ", "ヰ",  "ヱ", "ヲ", "゛", "゜" }; // 50音
     [SerializeField] private string[] introWords = { "アキ", "ウミ", "タカ", "イヌ" };
     [SerializeField] private string[] advancedWords = { "スカウト", "ソナエヨ", "ホンノウ", "ミライ" };
     [SerializeField] private string[] demonWords = { "ソナエヨツネニ", "モールスシンゴウ", "デンパトウ" };
@@ -47,7 +50,7 @@ public class MorseQuestionManager : MonoBehaviour
     private GameMode selectedMode;
     private Difficulty selectedDifficulty;
     public int questionCount = 3; 
-    public bool isGuideActive = true; 
+    //public bool isGuideActive = true; 
 
     // ==========================================
     // ■ 内部変数・計測データ
@@ -64,6 +67,8 @@ public class MorseQuestionManager : MonoBehaviour
     
     private int totalMissCount;
     private int totalCharCount;
+
+    private string currentQuestionText;
 
     // ==========================================
     // ■ タイマー制御メソッド
@@ -226,10 +231,23 @@ public class MorseQuestionManager : MonoBehaviour
         }
 
         isSuccess = false;
+        currentQuestionText = currentSessionQuestions[currentQuestionIndex];
         currentTargetWord = currentSessionQuestions[currentQuestionIndex];
         questionText.text = currentTargetWord;
+
+
+        string guide = GenerateGuideText(currentQuestionText);
         
-        GenerateGuideText();
+        if (guideText != null)
+            {
+                guideText.gameObject.SetActive(ShowGuide);
+                if (ShowGuide)
+                {
+                    guideText.text = GenerateGuideText(currentQuestionText);
+                }
+            }
+            
+        GenerateGuideText(currentQuestionText);
 
         feedbackText.text = "";
         if (inputHandler != null)
@@ -239,25 +257,31 @@ public class MorseQuestionManager : MonoBehaviour
         }
     }
 
-    public void GenerateGuideText()
-    {
-        // Toggleの状態に応じて表示・非表示を切り替え
-        if (!isGuideActive || MorseConverter.Instance == null)
-        {
-            guideText.text = "";
-            return;
-        }
+/// <summary>
+/// 受け取った文字列をモールス符号のガイド表示に変換する
+/// </summary>
+private string GenerateGuideText(string text)
+{
+    if (string.IsNullOrEmpty(text)) return "";
 
-        StringBuilder sb = new StringBuilder();
-        foreach (char c in currentTargetWord)
+    System.Text.StringBuilder sb = new System.Text.StringBuilder();
+    
+    foreach (char c in text)
+    {
+        // MorseConverterを使って1文字ずつ符号を取得
+        string signal = MorseConverter.Instance.GetSignal(c.ToString());
+        
+        if (!string.IsNullOrEmpty(signal))
         {
-            string signal = MorseConverter.Instance.GetSignal(c.ToString());
             sb.Append(signal);
-            sb.Append("  ");
         }
-        guideText.text = sb.ToString().Trim();
+        
+        // 文字の区切りとしてスペースを入れる
+        sb.Append("  "); 
     }
 
+    return sb.ToString().Trim();
+}
     /// <summary>
     /// 日本語の「ガ」などを「カ」「゛」の2文字に分解する
     /// </summary>

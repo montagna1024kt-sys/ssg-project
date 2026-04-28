@@ -5,6 +5,7 @@ using UnityEngine;
 /// </summary>
 public enum GameState {
     Top,
+    Explain,
     ModeSelect,
     MorsePlay,
     SemaphorePlay,
@@ -57,5 +58,9 @@ public class GameMain : MonoBehaviour {
 
     public void OnBackToTopClicked() {
         ChangeState(GameState.Top);
+    }
+
+    public void OnEXButtonClicked() {
+        ChangeState(GameState.Explain);
     }
 }

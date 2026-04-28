@@ -99,6 +99,15 @@ public class MorseConverter : MonoBehaviour
     /// </summary>
     public string GetSignal(string character)
     {
-        return charToSignalDict.ContainsKey(character) ? charToSignalDict[character] : "";
+// もし逆引き辞書がまだ空だったら、その場で作る
+    if (charToSignalDict.Count == 0)
+    {
+        SetMode(MorseMode.Wabun);
+    }
+
+    if (charToSignalDict.ContainsKey(character))
+        return charToSignalDict[character];
+    
+    return "";
     }
 }
