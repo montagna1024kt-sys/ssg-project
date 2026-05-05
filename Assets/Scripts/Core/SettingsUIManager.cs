@@ -41,6 +41,7 @@ public class SettingsUIManager : MonoBehaviour
         bufferSlider.onValueChanged.AddListener(OnBufferChanged);
         bgmSlider.onValueChanged.AddListener(OnBGMVolumeChanged);
         seSlider.onValueChanged.AddListener(OnSEVolumeChanged);
+        guideToggle.onValueChanged.AddListener(OnGuideToggleChanged);
     }
 
     private void OnSpeedChanged(float value)
@@ -73,6 +74,7 @@ public class SettingsUIManager : MonoBehaviour
 
     private void OnGuideToggleChanged(bool isOn)
     {
+        //Debug.Log("toggle"+isOn);
         if (questionManager != null)
         {
             questionManager.ShowGuide = isOn;

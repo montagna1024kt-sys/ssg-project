@@ -10,7 +10,8 @@ public enum GameState {
     MorsePlay,
     SemaphorePlay,
     Result,
-    Settings
+    Settings,
+    Credit
 }
 
 public class GameMain : MonoBehaviour {
@@ -20,10 +21,10 @@ public class GameMain : MonoBehaviour {
     [SerializeField] private UIManager uiManager;
 
     void Start() {
-        Debug.Log("Top mode meirei");
+       // Debug.Log("Top mode meirei");
         // ゲーム起動時はTOP画面から開始
         ChangeState(GameState.Top);
-        Debug.Log("Fini Top mode meirei");
+        //Debug.Log("Fini Top mode meirei");
         
     }
 
@@ -36,7 +37,7 @@ public class GameMain : MonoBehaviour {
 
         // UIManagerにパネルの切り替えを命令
         if (uiManager != null) {
-            Debug.Log("showpanel");
+           // Debug.Log("showpanel");
             uiManager.ShowPanel(newState);
             
         }
@@ -62,5 +63,9 @@ public class GameMain : MonoBehaviour {
 
     public void OnEXButtonClicked() {
         ChangeState(GameState.Explain);
+    }
+
+        public void OnCreditClicked() {
+        ChangeState(GameState.Credit);
     }
 }

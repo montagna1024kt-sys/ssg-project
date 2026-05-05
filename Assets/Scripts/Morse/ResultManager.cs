@@ -55,10 +55,10 @@ public class ResultManager : MonoBehaviour
         // B: ミス3回以内 且つ 1文字4.0秒以内
         // C: それ以外
 
-        if (data.MissCount == 0 && timePerChar < 1.5f) return "S";
-        if (data.MissCount <= 1 && timePerChar < 2.5f) return "A";
-        if (data.MissCount <= 3 && timePerChar < 5.0f) return "B";
-        return "C";
+        if (data.MissCount == 0 && timePerChar < 2.0f) return "S：隊長レベル";
+        if (data.MissCount <= 3 && timePerChar < 3.5f) return "A：班長レベル";
+        if (data.MissCount <= 5 && timePerChar < 5.0f) return "B：次長レベル";
+        return "C：新人レベル";
     }
 
     private void SetComment(string rank)
@@ -67,10 +67,10 @@ public class ResultManager : MonoBehaviour
 
         switch (rank)
         {
-            case "S": commentText.text = "素晴らしい！通信兵の鑑です！"; break;
-            case "A": commentText.text = "お見事！安定した打鍵でした。"; break;
-            case "B": commentText.text = "ナイス！次はノーミスを目指そう。"; break;
-            case "C": commentText.text = "練習あるのみ！備えよ常に。"; break;
+            case "S：隊長レベル": commentText.text = "素晴らしい！あとは速度向上のみ！"; break;
+            case "A：班長レベル": commentText.text = "お見事！隊長レベルまであと一歩！"; break;
+            case "B：次長レベル": commentText.text = "ナイス！次はより高みを目指そう。"; break;
+            case "C：新人レベル": commentText.text = "練習あるのみ！備えよ常に。"; break;
         }
     }
 

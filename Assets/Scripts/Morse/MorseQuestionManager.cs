@@ -32,7 +32,9 @@ public class MorseQuestionManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI questionText;    
     [SerializeField] private TextMeshProUGUI guideText;       
     [SerializeField] private TextMeshProUGUI feedbackText; 
-    [SerializeField] private Image backgroundPanel; 
+    [SerializeField] private Image backgroundPanel;
+
+    [SerializeField] private TextMeshProUGUI inputText; //モールス文字表示用
 
     [Header("Settings")]
     public bool ShowGuide = true;
@@ -44,7 +46,7 @@ public class MorseQuestionManager : MonoBehaviour
     [SerializeField] private string[] practiceAlphabet = { "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ","サ","シ","ス", "セ", "ソ", "タ", "チ", "ツ", "テ", "ト", "ナ", "ニ", "ヌ", "ネ", "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "マ", "ミ", "ム", "メ", "モ", "ヤ", "ユ", "ヨ", "ワ", "ヰ",  "ヱ", "ヲ", "゛", "゜" }; // 50音
     [SerializeField] private string[] introWords = { "アキ", "ウミ", "タカ", "イヌ" };
     [SerializeField] private string[] advancedWords = { "スカウト", "ソナエヨ", "ホンノウ", "ミライ" };
-    [SerializeField] private string[] demonWords = { "ソナエヨツネニ", "モールスシンゴウ", "デンパトウ" };
+    [SerializeField] private string[] demonWords = { "ソナエヨツネニ", "モールスシンゴウ", "デンパトウ","ロープワーク" };
 
 
     private GameMode selectedMode;
@@ -106,7 +108,7 @@ public class MorseQuestionManager : MonoBehaviour
     // ==========================================
     void Start()
     {
-        Debug.Log(practiceAlphabet.Length);
+        //Debug.Log(practiceAlphabet.Length);
         if (backgroundPanel != null) originalColor = backgroundPanel.color;
         if (inputHandler != null)
         {
@@ -123,6 +125,17 @@ public class MorseQuestionManager : MonoBehaviour
 
     public void SetupSession()
     {
+        //Debug.Log("setupSession");
+
+        //0.初期化処理
+        //Debug.Log("bef"+accumulatedTime);
+        accumulatedTime = 0.0f;
+        //Debug.Log("aft"+accumulatedTime);
+        inputText.text="";
+        PauseTimer();
+        //inputHandler.ResetInput();
+        
+
         
 // 1. 準備（タイマーは停止状態）
 // 1. モードに応じてプールを選択
@@ -234,6 +247,8 @@ public class MorseQuestionManager : MonoBehaviour
         currentQuestionText = currentSessionQuestions[currentQuestionIndex];
         currentTargetWord = currentSessionQuestions[currentQuestionIndex];
         questionText.text = currentTargetWord;
+        //Debug.Log("currentQtext"+currentQuestionText);
+        //Debug.Log("currentTword"+currentTargetWord);
 
 
         string guide = GenerateGuideText(currentQuestionText);
@@ -326,15 +341,24 @@ private string GenerateGuideText(string text)
         string currentInput = inputHandler.FullInputString;
         int index = currentInput.Length - 1;
 
-        Debug.Log(currentInput);
+        //Debug.Log(currentInput);
         // 1文字ごとの正誤判定（1文字目から確実に動作）
         if (index >= 0 && index < currentTargetWord.Length)
         {
+            //Debug.Log("index:"+index);
+            //Debug.Log("currentTword Length"+currentTargetWord.Length);
             if (currentInput[index] != currentTargetWord[index])
             {
+                Debug.Log("mistake()");
                 OnMistake();
                 return;
             }
+
+        }
+        else
+        {
+            OnMistake();
+            return;
         }
 
         // 全クリア判定
@@ -370,7 +394,7 @@ private IEnumerator HandleCorrectAnswer()
         isSuccess = true;
         inputHandler.IsInputLocked = true; 
         // --- 修正箇所：最後の問題かどうかを判定し、即座にタイマーを止める ---
-        bool isLastQuestion = (currentQuestionIndex + 1 >= currentSessionQuestions.Count);
+        bool isLastQuestion = currentQuestionIndex + 1 >= currentSessionQuestions.Count;
         if (isLastQuestion)
         {
             PauseTimer(); // 演出待ちの前に時計をロック！

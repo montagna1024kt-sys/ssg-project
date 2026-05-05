@@ -19,6 +19,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject explainPanel;
+
+    [SerializeField] private GameObject creditPanel;
     private GameState currentState;
     private GameState previousState;
 
@@ -55,6 +57,7 @@ public class UIManager : MonoBehaviour
             case GameState.Result: resultPanel.SetActive(true); break;
             case GameState.Settings: settingsPanel.SetActive(true); break;
             case GameState.Explain:  explainPanel.SetActive(true); break;
+            case GameState.Credit:  creditPanel.SetActive(true); break;
         }
     }
 
@@ -76,5 +79,6 @@ public class UIManager : MonoBehaviour
         resultPanel.SetActive(false);
         settingsPanel.SetActive(false);
         explainPanel.SetActive(false);
+        creditPanel.SetActive(false);
     }
 }
